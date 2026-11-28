@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h1>Тест школьной тревожности Филлипса</h1>
+        <p>Онлайн-версия опросника для оценки уровня школьной тревожности.</p>
+        {% if not current_user.is_authenticated %}
+            <p><a class="btn btn-primary" href="{{ url_for('auth.register') }}">Регистрация респондента</a>
+               <a class="btn btn-outline-primary" href="{{ url_for('auth.login') }}">Вход</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

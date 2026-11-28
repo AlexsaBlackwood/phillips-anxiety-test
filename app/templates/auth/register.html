@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2>Регистрация респондента</h2>
+        <form method="post">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+                {{ form.full_name.label(class="form-label") }}
+                {{ form.full_name(class="form-control") }}
+                {% for e in form.full_name.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.school_class.label(class="form-label") }}
+                    {{ form.school_class(class="form-control") }}
+                    {% for e in form.school_class.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.age.label(class="form-label") }}
+                    {{ form.age(class="form-control") }}
+                    {% for e in form.age.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+                </div>
+            </div>
+            <div class="mb-3">
+                {{ form.gender.label(class="form-label") }}
+                {{ form.gender(class="form-select") }}
+            </div>
+            <div class="mb-3">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(class="form-control") }}
+                {% for e in form.email.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-control") }}
+                {% for e in form.password.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+                {{ form.password2.label(class="form-label") }}
+                {{ form.password2(class="form-control") }}
+                {% for e in form.password2.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="mb-3 form-check">
+                {{ form.consent(class="form-check-input") }}
+                {{ form.consent.label(class="form-check-label") }}
+                {% for e in form.consent.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+            </div>
+            <button class="btn btn-primary">Зарегистрироваться</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

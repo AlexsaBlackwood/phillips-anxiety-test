@@ -1,0 +1,15 @@
+body {
+    overflow-x: hidden;
+}
+
+.chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 420px;
+}
+
+@media (max-width: 575.98px) {
+    .chart-wrap {
+        height: 360px;
+    }
+}

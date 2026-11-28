@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+{% set level_class = {'норма': 'success', 'повышенная': 'warning', 'высокая': 'danger'} %}
+
+<h2>Результат теста #{{ attempt.id }}</h2>
+<p>Респондент: {{ attempt.respondent.full_name or '—' }} ({{ attempt.respondent.user.email }})</p>
+<p>Завершён: {{ attempt.finished_at }} | Несовпадений: {{ attempt.total_mismatches }} |
+   Процент: {{ attempt.total_percent }}% |
+   Общий уровень: <span class="badge text-bg-{{ level_class.get(total_level, 'secondary') }}">{{ total_level }}</span></p>
+
+<div class="row">
+    <div class="col-12 mb-4">
+        <h3>Диаграмма по факторам</h3>
+        <div class="chart-wrap">
+            <canvas id="factorsChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-12 mb-4">
+        <h3>По факторам</h3>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead><tr><th style="white-space: normal;">Фактор</th><th>Несовпадений</th><th>%</th><th>Уровень</th></tr></thead>
+                <tbody>
+                {% for f in factors %}
+                    <tr class="table-{{ level_class.get(f.level, 'secondary') }}-subtle">
+                        <td style="white-space: normal;">{{ f.name }}</td>
+                        <td style="white-space: nowrap;">{{ f.mismatches }}/{{ f.total }}</td>
+                        <td style="white-space: nowrap;">{{ f.percent }}%</td>
+                        <td style="white-space: nowrap;"><span class="badge text-bg-{{ level_class.get(f.level, 'secondary') }}">{{ f.level }}</span></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4">Нет данных.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <h3>Расшифровка факторов</h3>
+        {% for f in factors %}
+            <p><strong>{{ f.factor_no }}. {{ f.name }}</strong> — {{ f.description }}</p>
+        {% endfor %}
+    </div>
+</div>
+
+<form method="post" action="{{ url_for('test.send_result', attempt_id=attempt.id) }}" class="mt-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline-primary">Отправить на почту</button>
+</form>
+
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<script>
+function wrapLabel(text, max) {
+    max = max || 25;
+    const words = String(text).split(' ');
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+        if ((cur + ' ' + w).trim().length > max) {
+            if (cur.trim()) lines.push(cur.trim());
+            cur = w;
+        } else {
+            cur += ' ' + w;
+        }
+    }
+    if (cur.trim()) lines.push(cur.trim());
+    return lines.length ? lines : [text];
+}
+
+const chartLabels = {{ (factors | map(attribute='name') | list) | tojson }};
+const chartValues = {{ (factors | map(attribute='percent') | list) | tojson }};
+
+new Chart(document.getElementById('factorsChart'), {
+    type: 'bar',
+    data: {
+        labels: chartLabels,
+        datasets: [{
+            label: 'Процент несовпадений',
+            data: chartValues,
+            backgroundColor: chartValues.map(v =>
+                v > 75 ? 'rgba(220,53,69,0.7)' : v > 50 ? 'rgba(255,193,7,0.7)' : 'rgba(25,135,84,0.7)')
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { left: 8 } },
+        scales: {
+            x: {
+                min: 0,
+                max: 100,
+                ticks: { callback: v => v + '%' }
+            },
+            y: {
+                ticks: {
+                    autoSkip: false,
+                    callback: function (value, index) {
+                        return wrapLabel(chartLabels[index]);
+                    }
+                }
+            }
+        },
+        plugins: { legend: { display: false } }
+    }
+});
+</script>
+{% endblock %}

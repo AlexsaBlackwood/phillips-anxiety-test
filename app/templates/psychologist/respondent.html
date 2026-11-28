@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+{% set level_class = {'норма': 'success', 'повышенная': 'warning', 'высокая': 'danger'} %}
+<h2>{{ respondent.full_name or 'Респондент' }}</h2>
+<p>Класс: {{ respondent.school_class or '—' }} | Возраст: {{ respondent.age or '—' }} |
+   Пол: {{ {'male': 'Мужской', 'female': 'Женский'}.get(respondent.gender, '—') }} |
+   Email: {{ respondent.user.email }}</p>
+
+{% if latest %}
+<div class="row">
+    <div class="col-md-6">
+        <h3>Последний результат ({{ latest.finished_at }})</h3>
+        <p>Всего: {{ latest.total_mismatches }} несовпадений, {{ latest.total_percent }}%,
+           уровень <span class="badge text-bg-{{ level_class.get(total_level, 'secondary') }}">{{ total_level }}</span></p>
+        <div class="chart-wrap">
+            <canvas id="factorsChart"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <h3>Замеры</h3>
+        <table class="table table-sm">
+            <thead><tr><th>Дата</th><th>%</th><th>Уровень</th><th></th></tr></thead>
+            <tbody>
+            {% for a in attempts %}
+                <tr>
+                    <td>{{ a.finished_at }}</td>
+                    <td>{{ a.total_percent }}%</td>
+                    <td>{{ a.level }}</td>
+                    <td><a href="{{ url_for('test.result', attempt_id=a.id) }}">Результат</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% if attempts|length >= 2 %}
+            <a class="btn btn-outline-primary"
+               href="{{ url_for('psychologist.compare', rid=respondent.id, attempts=attempts[0].id ~ ',' ~ attempts[1].id) }}">
+                Сравнить два последних замера
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<h3>Ответы последнего замера</h3>
+<table class="table table-sm">
+    <thead><tr><th>№</th><th>Вопрос</th><th>Ответ</th></tr></thead>
+    <tbody>
+    {% for a in answers %}
+        <tr><td>{{ a.question_no }}</td><td>{{ a.text }}</td><td>{{ a.answer_label }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Завершённых попыток нет.</p>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+{% if latest %}
+<script>
+function wrapLabel(text, max) {
+    max = max || 25;
+    const words = String(text).split(' ');
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+        if ((cur + ' ' + w).trim().length > max) {
+            if (cur.trim()) lines.push(cur.trim());
+            cur = w;
+        } else {
+            cur += ' ' + w;
+        }
+    }
+    if (cur.trim()) lines.push(cur.trim());
+    return lines.length ? lines : [text];
+}
+
+const chartLabels = {{ (factors | map(attribute='name') | list) | tojson }};
+const chartValues = {{ (factors | map(attribute='percent') | list) | tojson }};
+
+new Chart(document.getElementById('factorsChart'), {
+    type: 'bar',
+    data: {
+        labels: chartLabels,
+        datasets: [{
+            label: '% несовпадений',
+            data: chartValues,
+            backgroundColor: 'rgba(13,110,253,0.6)'
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { left: 8 } },
+        scales: {
+            x: {
+                min: 0,
+                max: 100,
+                ticks: { callback: v => v + '%' }
+            },
+            y: {
+                ticks: {
+                    autoSkip: false,
+                    callback: function (value, index) {
+                        return wrapLabel(chartLabels[index]);
+                    }
+                }
+            }
+        },
+        plugins: { legend: { display: false } }
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

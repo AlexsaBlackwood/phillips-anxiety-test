@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2>Завершение теста</h2>
+        <p>Вы ответили на {{ answered }} из {{ question_count }} вопросов.</p>
+        <p>После нажатия кнопки ответы будут обработаны, и вы увидите результаты.</p>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-success btn-lg">Завершить и показать результат</button>
+        </form>
+        <a class="btn btn-outline-secondary" href="{{ url_for('test.run', attempt_id=attempt.id) }}">Вернуться к вопросам</a>
+    </div>
+</div>
+{% endblock %}

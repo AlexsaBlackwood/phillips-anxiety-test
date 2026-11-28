@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2>Тест школьной тревожности Филлипса</h2>
+        <p>Опросник состоит из {{ question_count }} вопросов о том, как вы себя чувствуете в школе.
+           Отвечайте искренне и правдиво — здесь нет верных или неверных ответов.
+           На каждый вопрос нужно ответить «Да» или «Нет».</p>
+        <p>Вопросы будут показаны порциями по {{ 10 }}. Вы сможете вернуться к предыдущим ответам.</p>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-primary btn-lg">Начать тест</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

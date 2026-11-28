@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Сравнение замеров — {{ respondent.full_name or 'Респондент' }}</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select class="form-select" name="attempts">
+            {% for i in range(selected|length) %}
+                {% set other = selected[1 - i].id if selected|length == 2 else '' %}
+                <option value="{{ selected[i].id }},{{ other }}" selected>
+                    {{ selected[i].finished_at }} — {{ selected[i].total_percent }}%
+                </option>
+            {% endfor %}
+            {% for a in attempts if a not in selected %}
+                <option value="{{ selected[0].id }},{{ a.id }}">
+                    Заменить на {{ a.finished_at }} — {{ a.total_percent }}%
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-primary">Сравнить</button></div>
+</form>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Фактор</th>
+            {% for a in selected %}<th>{{ a.finished_at }} ({{ a.total_percent }}%)</th>{% endfor %}
+            {% if selected|length == 2 %}<th>Δ</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+    {% for row in table %}
+        <tr>
+            <td>{{ row.name }}</td>
+            {% for pct in row.cells %}
+                <td>
+                    {% if pct is not none %}
+                        {% set cls = 'table-danger' if pct > 75 else ('table-warning' if pct > 50 else '') %}
+                        <span class="{{ cls }}">{{ pct }}%</span>
+                    {% else %}—{% endif %}
+                </td>
+            {% endfor %}
+            {% if selected|length == 2 %}
+                {% set d = row.cells[1] - row.cells[0] if row.cells[0] is not none and row.cells[1] is not none else none %}
+                <td>{% if d is not none %}{{ '%+0.1f'|format(d) }}{% else %}—{% endif %}</td>
+            {% endif %}
+        </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr class="table-info">
+            <td><strong>Всего</strong></td>
+            {% for t in totals %}<td><strong>{{ t.attempt.total_percent }}%</strong> ({{ t.level }})</td>{% endfor %}
+            {% if selected|length == 2 %}<td><strong>{{ '%+0.1f'|format(selected[1].total_percent - selected[0].total_percent) }}</strong></td>{% endif %}
+        </tr>
+    </tfoot>
+</table>
+
+<p><a href="{{ url_for('psychologist.respondent_card', rid=respondent.id) }}">← Карточка респондента</a></p>
+{% endblock %}

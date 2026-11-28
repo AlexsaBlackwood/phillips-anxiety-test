@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Сводная таблица — класс {{ klass }}</h2>
+
+<div class="mb-3">
+    <a class="btn btn-outline-success"
+       href="{{ url_for('psychologist.class_summary_export', class=klass, format='xlsx') }}">Excel</a>
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('psychologist.class_summary_export', class=klass, format='csv') }}">CSV</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('psychologist.dashboard') }}">Назад</a>
+</div>
+
+<table class="table table-sm table-bordered">
+    <thead>
+        <tr>
+            <th>Ученик</th>
+            {% for no in factor_names %}<th>{{ factor_names[no] }}</th>{% endfor %}
+            <th>Всего %</th><th>Уровень</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+        <tr>
+            <td>
+                <a href="{{ url_for('psychologist.respondent_card', rid=row.respondent.id) }}">
+                    {{ row.respondent.full_name or '—' }}
+                </a>
+            </td>
+            {% for no in factor_names %}
+                {% set pct = row.percents.get(no) %}
+                {% if pct is not none %}
+                    {% set cls = 'table-danger' if pct > 75 else ('table-warning' if pct > 50 else '') %}
+                    <td class="{{ cls }}">{{ pct }}%</td>
+                {% else %}
+                    <td>—</td>
+                {% endif %}
+            {% endfor %}
+            <td>{{ row.attempt.total_percent }}%</td>
+            <td>{{ row.level }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="{{ factor_names|length + 3 }}">Нет данных по классу.</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr class="table-info">
+            <td><strong>Учеников с превышением (&gt;50%)</strong></td>
+            {% for no in factor_names %}<td><strong>{{ counts.get(no, 0) }}</strong></td>{% endfor %}
+            <td colspan="2"></td>
+        </tr>
+    </tfoot>
+</table>
+<p class="text-muted">Подсветка: жёлтый — &gt;50% (повышенная), красный — &gt;75% (высокая).</p>
+{% endblock %}
