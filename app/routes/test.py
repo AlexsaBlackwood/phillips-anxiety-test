@@ -202,7 +202,7 @@ def send_result(attempt_id):
     descriptions = load_factors()
     lines = [
         f"Респондент: {attempt.respondent.full_name or '—'} ({attempt.respondent.user.email})",
-        f"Дата завершения: {attempt.finished_at}",
+        f"Дата завершения: {attempt.finished_at.strftime('%d.%m.%Y %H:%M')}",
         f"Всего несовпадений: {attempt.total_mismatches} ({attempt.total_percent}%)",
         "",
         "Результаты по факторам:",

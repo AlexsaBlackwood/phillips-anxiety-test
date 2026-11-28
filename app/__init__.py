@@ -34,6 +34,12 @@ def create_app():
         from flask import render_template
         return render_template("index.html")
 
+    @app.template_filter("datefmt")
+    def datefmt(value):
+        if value is None:
+            return "—"
+        return value.strftime("%d.%m.%Y %H:%M")
+
     @app.cli.command("create-psychologist")
     @click.argument("email")
     @click.argument("password")

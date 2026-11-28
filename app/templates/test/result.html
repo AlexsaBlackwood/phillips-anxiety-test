@@ -4,7 +4,7 @@
 
 <h2>Результат теста #{{ attempt.id }}</h2>
 <p>Респондент: {{ attempt.respondent.full_name or '—' }} ({{ attempt.respondent.user.email }})</p>
-<p>Завершён: {{ attempt.finished_at }} | Несовпадений: {{ attempt.total_mismatches }} |
+<p>Завершён: {{ attempt.finished_at|datefmt }} | Несовпадений: {{ attempt.total_mismatches }} |
    Процент: {{ attempt.total_percent }}% |
    Общий уровень: <span class="badge text-bg-{{ level_class.get(total_level, 'secondary') }}">{{ total_level }}</span></p>
 

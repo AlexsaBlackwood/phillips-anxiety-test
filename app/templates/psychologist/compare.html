@@ -8,12 +8,12 @@
             {% for i in range(selected|length) %}
                 {% set other = selected[1 - i].id if selected|length == 2 else '' %}
                 <option value="{{ selected[i].id }},{{ other }}" selected>
-                    {{ selected[i].finished_at }} — {{ selected[i].total_percent }}%
+                    {{ selected[i].finished_at|datefmt }} — {{ selected[i].total_percent }}%
                 </option>
             {% endfor %}
             {% for a in attempts if a not in selected %}
                 <option value="{{ selected[0].id }},{{ a.id }}">
-                    Заменить на {{ a.finished_at }} — {{ a.total_percent }}%
+                    Заменить на {{ a.finished_at|datefmt }} — {{ a.total_percent }}%
                 </option>
             {% endfor %}
         </select>
@@ -25,7 +25,7 @@
     <thead>
         <tr>
             <th>Фактор</th>
-            {% for a in selected %}<th>{{ a.finished_at }} ({{ a.total_percent }}%)</th>{% endfor %}
+            {% for a in selected %}<th>{{ a.finished_at|datefmt }} ({{ a.total_percent }}%)</th>{% endfor %}
             {% if selected|length == 2 %}<th>Δ</th>{% endif %}
         </tr>
     </thead>

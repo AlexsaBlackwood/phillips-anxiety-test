@@ -9,7 +9,7 @@
 {% if latest %}
 <div class="row">
     <div class="col-md-6">
-        <h3>Последний результат ({{ latest.finished_at }})</h3>
+        <h3>Последний результат ({{ latest.finished_at|datefmt }})</h3>
         <p>Всего: {{ latest.total_mismatches }} несовпадений, {{ latest.total_percent }}%,
            уровень <span class="badge text-bg-{{ level_class.get(total_level, 'secondary') }}">{{ total_level }}</span></p>
         <div class="chart-wrap">
@@ -23,7 +23,7 @@
             <tbody>
             {% for a in attempts %}
                 <tr>
-                    <td>{{ a.finished_at }}</td>
+                    <td>{{ a.finished_at|datefmt }}</td>
                     <td>{{ a.total_percent }}%</td>
                     <td>{{ a.level }}</td>
                     <td><a href="{{ url_for('test.result', attempt_id=a.id) }}">Результат</a></td>
